@@ -164,7 +164,6 @@ The following endpoints are currently implemented.
 |---|---|---|
 | 🟢 GET | `/health` | Backend health check |
 | 🔵 POST | `/users` | Register a new user |
-| 🟢 GET | `/users` | Retrieve users |
 | 🔵 POST | `/auth/login` | Manual login |
 | 🔵 POST | `/auth/google` | Google authentication |
 | 🔵 POST | `/auth/apple` | Apple authentication |
