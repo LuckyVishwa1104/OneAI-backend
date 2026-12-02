@@ -14,7 +14,7 @@ import { JwtStrategy } from './strategies/jwt.strategie';
     JwtModule.register({
       secret: process.env.JWT_SECRET,
       signOptions: {
-        expiresIn: '1h',
+        expiresIn: '3d',
       },
     }),
   ],
