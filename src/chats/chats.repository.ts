@@ -52,4 +52,31 @@ export class ChatsRepository {
   });
 }
 
+async updateTitle(
+  userId: number,
+  chatId: number,
+  title: string,
+) {
+  const result = await this.prisma.chat.updateMany({
+    where: {
+      id: chatId,
+      userId,
+    },
+    data: {
+      title,
+    },
+  });
+
+  if (result.count === 0) {
+    return null;
+  }
+
+  return this.prisma.chat.findFirst({
+    where: {
+      id: chatId,
+      userId,
+    },
+  });
+}
+
 }

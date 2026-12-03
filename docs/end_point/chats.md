@@ -69,3 +69,24 @@ Expected response:
     "messages": []
 }
 
+
+# To update chat title
+
+Full URL: http://localhost:3000/chats/1 [PATCH]
+
+Authorization: Type: Bearer Token (Your existing OneAI JWT access token)
+
+Request Body:
+{
+  "title": "New Title" // add new title value
+}
+
+Expected response:
+{
+  "id": 1,
+  "userId": 1,
+  "title": "New Title",
+  "createdAt": "2026-12-03T10:00:00.000Z",
+  "updatedAt": "2026-12-03T11:00:00.000Z"
+}
+

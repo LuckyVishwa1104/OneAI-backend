@@ -4,12 +4,13 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
-
+import { UpdateChatDto } from './dto/update-chat.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ChatsService } from './chats.service';
 import { CreateChatDto } from './dto/create-chat.dto';
@@ -49,4 +50,19 @@ async getChatById(
     chatId,
   );
 }
+
+@Patch(':id')
+async updateChat(
+  @Req() req: AuthenticatedRequest,
+  @Param('id', ParseIntPipe) chatId: number,
+  @Body() dto: UpdateChatDto,
+) {
+  return this.chatsService.updateChat(
+    req.user.id,
+    chatId,
+    dto,
+  );
+}
+
+
 }
