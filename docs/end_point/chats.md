@@ -21,12 +21,51 @@ Expected response:
   "updatedAt": "2026-12-02T..."
 }
 
-# Chat retrival
 
-Purpose: to retrive chats of particular user
+# User All Chat retrival
+
+Purpose: to retrive all chats of particular user
 
 Full URL: http://localhost:3000/chats [GET]
 
 Authorization: Type: Bearer Token (Your existing OneAI JWT access token)
 
 Request Body: no body
+
+Expected response:
+[
+    {
+        "id": 4,
+        "title": "New chat",
+        "createdAt": "2026-12-03T15:02:17.876Z",
+        "updatedAt": "2026-12-03T15:02:17.876Z",
+        "_count": {
+            "messages": 0
+        }
+    },
+    {
+        // similar object
+    }
+]
+
+
+# Particular User Chat retrival
+
+Purpose: to retrive a particular chat of a user
+
+Full URL: http://localhost:3000/chats/5 [GET]
+
+Authorization: Type: Bearer Token (Your existing OneAI JWT access token)
+
+Request Body: no body
+
+Expected response:
+{
+    "id": 4,
+    "userId": 9,
+    "title": "New chat",
+    "createdAt": "2026-12-03T15:02:17.876Z",
+    "updatedAt": "2026-12-03T15:02:17.876Z",
+    "messages": []
+}
+

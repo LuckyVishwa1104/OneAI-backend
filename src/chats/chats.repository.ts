@@ -35,4 +35,21 @@ export class ChatsRepository {
       },
     });
   }
+
+  async findByIdAndUser(userId: number, chatId: number) {
+  return this.prisma.chat.findFirst({
+    where: {
+      id: chatId,
+      userId,
+    },
+    include: {
+      messages: {
+        orderBy: {
+          createdAt: 'asc',
+        },
+      },
+    },
+  });
+}
+
 }

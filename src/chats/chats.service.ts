@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ChatsRepository } from './chats.repository';
 import { CreateChatDto } from './dto/create-chat.dto';
 
@@ -13,4 +13,17 @@ export class ChatsService {
   async getUserChats(userId: number) {
     return this.chatsRepository.findAllByUser(userId);
   }
+
+  async getChatById(userId: number, chatId: number) {
+  const chat = await this.chatsRepository.findByIdAndUser(
+    userId,
+    chatId,
+  );
+
+  if (!chat) {
+    throw new NotFoundException('Chat not found');
+  }
+
+  return chat;
+}
 }

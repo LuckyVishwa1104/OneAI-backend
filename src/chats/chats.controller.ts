@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -29,4 +38,15 @@ export class ChatsController {
   async getUserChats(@Req() req: AuthenticatedRequest) {
     return this.chatsService.getUserChats(req.user.id);
   }
+
+  @Get(':id')
+async getChatById(
+  @Req() req: AuthenticatedRequest,
+  @Param('id', ParseIntPipe) chatId: number,
+) {
+  return this.chatsService.getChatById(
+    req.user.id,
+    chatId,
+  );
+}
 }
