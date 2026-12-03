@@ -6,6 +6,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Delete,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -41,28 +42,27 @@ export class ChatsController {
   }
 
   @Get(':id')
-async getChatById(
-  @Req() req: AuthenticatedRequest,
-  @Param('id', ParseIntPipe) chatId: number,
-) {
-  return this.chatsService.getChatById(
-    req.user.id,
-    chatId,
-  );
-}
+  async getChatById(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) chatId: number,
+  ) {
+    return this.chatsService.getChatById(req.user.id, chatId);
+  }
 
-@Patch(':id')
-async updateChat(
-  @Req() req: AuthenticatedRequest,
-  @Param('id', ParseIntPipe) chatId: number,
-  @Body() dto: UpdateChatDto,
-) {
-  return this.chatsService.updateChat(
-    req.user.id,
-    chatId,
-    dto,
-  );
-}
+  @Patch(':id')
+  async updateChat(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) chatId: number,
+    @Body() dto: UpdateChatDto,
+  ) {
+    return this.chatsService.updateChat(req.user.id, chatId, dto);
+  }
 
-
+  @Delete(':id')
+  async deleteChat(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) chatId: number,
+  ) {
+    return this.chatsService.deleteChat(req.user.id, chatId);
+  }
 }

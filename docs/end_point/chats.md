@@ -90,3 +90,16 @@ Expected response:
   "updatedAt": "2026-12-03T11:00:00.000Z"
 }
 
+
+# To delete a particular chat of a user
+
+Full URL: http://localhost:3000/chats/1 [DELETE]
+
+Authorization: Type: Bearer Token (Your existing OneAI JWT access token)
+
+Request Body: no body
+
+Expected response:
+{
+  "message": "Chat deleted successfully"
+}

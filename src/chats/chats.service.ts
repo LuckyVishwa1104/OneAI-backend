@@ -16,33 +16,41 @@ export class ChatsService {
   }
 
   async getChatById(userId: number, chatId: number) {
-  const chat = await this.chatsRepository.findByIdAndUser(
-    userId,
-    chatId,
-  );
+    const chat = await this.chatsRepository.findByIdAndUser(userId, chatId);
 
-  if (!chat) {
-    throw new NotFoundException('Chat not found');
+    if (!chat) {
+      throw new NotFoundException('Chat not found');
+    }
+
+    return chat;
   }
 
-  return chat;
-}
+  async updateChat(userId: number, chatId: number, dto: UpdateChatDto) {
+    const chat = await this.chatsRepository.updateTitle(
+      userId,
+      chatId,
+      dto.title,
+    );
 
-async updateChat(
-  userId: number,
-  chatId: number,
-  dto: UpdateChatDto,
-) {
-  const chat = await this.chatsRepository.updateTitle(
-    userId,
-    chatId,
-    dto.title,
-  );
+    if (!chat) {
+      throw new NotFoundException('Chat not found');
+    }
 
-  if (!chat) {
-    throw new NotFoundException('Chat not found');
+    return chat;
   }
 
-  return chat;
-}
+  async deleteChat(userId: number, chatId: number) {
+    const deleted = await this.chatsRepository.deleteByIdAndUser(
+      userId,
+      chatId,
+    );
+
+    if (!deleted) {
+      throw new NotFoundException('Chat not found');
+    }
+
+    return {
+      message: 'Chat deleted successfully',
+    };
+  }
 }

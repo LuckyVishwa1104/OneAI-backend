@@ -37,46 +37,52 @@ export class ChatsRepository {
   }
 
   async findByIdAndUser(userId: number, chatId: number) {
-  return this.prisma.chat.findFirst({
-    where: {
-      id: chatId,
-      userId,
-    },
-    include: {
-      messages: {
-        orderBy: {
-          createdAt: 'asc',
+    return this.prisma.chat.findFirst({
+      where: {
+        id: chatId,
+        userId,
+      },
+      include: {
+        messages: {
+          orderBy: {
+            createdAt: 'asc',
+          },
         },
       },
-    },
-  });
-}
-
-async updateTitle(
-  userId: number,
-  chatId: number,
-  title: string,
-) {
-  const result = await this.prisma.chat.updateMany({
-    where: {
-      id: chatId,
-      userId,
-    },
-    data: {
-      title,
-    },
-  });
-
-  if (result.count === 0) {
-    return null;
+    });
   }
 
-  return this.prisma.chat.findFirst({
-    where: {
-      id: chatId,
-      userId,
-    },
-  });
-}
+  async updateTitle(userId: number, chatId: number, title: string) {
+    const result = await this.prisma.chat.updateMany({
+      where: {
+        id: chatId,
+        userId,
+      },
+      data: {
+        title,
+      },
+    });
 
+    if (result.count === 0) {
+      return null;
+    }
+
+    return this.prisma.chat.findFirst({
+      where: {
+        id: chatId,
+        userId,
+      },
+    });
+  }
+
+  async deleteByIdAndUser(userId: number, chatId: number) {
+    const result = await this.prisma.chat.deleteMany({
+      where: {
+        id: chatId,
+        userId,
+      },
+    });
+
+    return result.count > 0;
+  }
 }
