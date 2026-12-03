@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -11,6 +10,28 @@ export class ChatsRepository {
       data: {
         userId,
         ...(title ? { title } : {}),
+      },
+    });
+  }
+
+  async findAllByUser(userId: number) {
+    return this.prisma.chat.findMany({
+      where: {
+        userId,
+      },
+      orderBy: {
+        updatedAt: 'desc',
+      },
+      select: {
+        id: true,
+        title: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: {
+          select: {
+            messages: true,
+          },
+        },
       },
     });
   }
