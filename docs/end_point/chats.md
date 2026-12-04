@@ -130,3 +130,28 @@ Expected response:
   "createdAt": "2026-12-04T..."
 }
 
+# message - to edit earlier message and regenerate response
+
+Full URL: http://localhost:3000/chats/1/messages/3 [PATCH]
+
+Authorization: Type: Bearer Token (Your existing OneAI JWT access token)
+
+Request Body:
+{
+  "content": "Explain Stacked MVVM architecture with a practical Flutter example."
+}
+
+Expected response:
+{
+  "message": {
+    "id": 3,
+    "chatId": 1,
+    "role": "USER",
+    "content": "Explain Stacked MVVM architecture with a practical Flutter example.",
+    "provider": null,
+    "model": null,
+    "status": "COMPLETED",
+    "createdAt": "2026-12-04T..."
+  },
+  "deletedMessagesCount": 4
+}

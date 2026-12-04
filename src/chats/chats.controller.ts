@@ -16,6 +16,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ChatsService } from './chats.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { SendMessageDto } from './dto/send-message.dto';
+import { EditMessageDto } from './dto/edit-message.dto';
 
 interface AuthenticatedRequest extends FastifyRequest {
   user: {
@@ -75,4 +76,19 @@ export class ChatsController {
   ) {
     return this.chatsService.sendMessage(req.user.id, chatId, dto);
   }
+
+  @Patch(':chatId/messages/:messageId')
+async editMessage(
+  @Req() req: AuthenticatedRequest,
+  @Param('chatId', ParseIntPipe) chatId: number,
+  @Param('messageId', ParseIntPipe) messageId: number,
+  @Body() dto: EditMessageDto,
+) {
+  return this.chatsService.editMessage(
+    req.user.id,
+    chatId,
+    messageId,
+    dto,
+  );
+}
 }

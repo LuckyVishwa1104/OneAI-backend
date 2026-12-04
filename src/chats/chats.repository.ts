@@ -44,9 +44,7 @@ export class ChatsRepository {
       },
       include: {
         messages: {
-          orderBy: {
-            createdAt: 'asc',
-          },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         },
       },
     });
@@ -120,6 +118,89 @@ export class ChatsRepository {
       });
 
       return message;
+    });
+  }
+
+  async editUserMessage(
+    userId: number,
+    chatId: number,
+    messageId: number,
+    content: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      // 1. Verify that the chat belongs to the user.
+      const chat = await tx.chat.findFirst({
+        where: {
+          id: chatId,
+          userId,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!chat) {
+        return null;
+      }
+
+      // 2. Find the user message that needs editing.
+      const existingMessage = await tx.message.findFirst({
+        where: {
+          id: messageId,
+          chatId,
+          role: 'USER',
+        },
+      });
+
+      if (!existingMessage) {
+        return null;
+      }
+
+      // 3. Identify and delete all messages after this message.
+      // ID is used as a tie-breaker when timestamps are identical.
+      const deletedMessages = await tx.message.deleteMany({
+        where: {
+          chatId,
+          OR: [
+            {
+              createdAt: {
+                gt: existingMessage.createdAt,
+              },
+            },
+            {
+              createdAt: existingMessage.createdAt,
+              id: {
+                gt: existingMessage.id,
+              },
+            },
+          ],
+        },
+      });
+
+      // 4. Update the original user message.
+      const updatedMessage = await tx.message.update({
+        where: {
+          id: messageId,
+        },
+        data: {
+          content,
+        },
+      });
+
+      // 5. Update chat activity.
+      await tx.chat.update({
+        where: {
+          id: chatId,
+        },
+        data: {
+          updatedAt: new Date(),
+        },
+      });
+
+      return {
+        message: updatedMessage,
+        deletedMessagesCount: deletedMessages.count,
+      };
     });
   }
 }

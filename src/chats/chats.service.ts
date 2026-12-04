@@ -3,6 +3,7 @@ import { ChatsRepository } from './chats.repository';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { SendMessageDto } from './dto/send-message.dto';
+import { EditMessageDto } from './dto/edit-message.dto';
 
 @Injectable()
 export class ChatsService {
@@ -68,4 +69,24 @@ export class ChatsService {
 
     return message;
   }
+
+  async editMessage(
+  userId: number,
+  chatId: number,
+  messageId: number,
+  dto: EditMessageDto,
+) {
+  const result = await this.chatsRepository.editUserMessage(
+    userId,
+    chatId,
+    messageId,
+    dto.content,
+  );
+
+  if (!result) {
+    throw new NotFoundException('Chat or user message not found');
+  }
+
+  return result;
+}
 }
