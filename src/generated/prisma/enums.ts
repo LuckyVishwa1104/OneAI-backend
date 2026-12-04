@@ -16,3 +16,30 @@ export const AuthProvider = {
 } as const
 
 export type AuthProvider = (typeof AuthProvider)[keyof typeof AuthProvider]
+
+
+export const MessageRole = {
+  USER: 'USER',
+  ASSISTANT: 'ASSISTANT',
+  SYSTEM: 'SYSTEM'
+} as const
+
+export type MessageRole = (typeof MessageRole)[keyof typeof MessageRole]
+
+
+export const AIProvider = {
+  OPENAI: 'OPENAI',
+  GEMINI: 'GEMINI',
+  CLAUDE: 'CLAUDE'
+} as const
+
+export type AIProvider = (typeof AIProvider)[keyof typeof AIProvider]
+
+
+export const MessageStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type MessageStatus = (typeof MessageStatus)[keyof typeof MessageStatus]
