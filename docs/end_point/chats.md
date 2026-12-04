@@ -103,3 +103,30 @@ Expected response:
 {
   "message": "Chat deleted successfully"
 }
+
+
+# message creation for a particular chat
+
+Full URl: http://localhost:3000/chats/1/messages [POST]
+
+Authorization: Type: Bearer Token (Your existing OneAI JWT access token)
+
+Header: Content-Type: application/json
+
+Request Body:
+{
+  "content": "Explain Flutter Stacked MVVM architecture."
+}
+
+Expected response:
+{
+  "id": 1,
+  "chatId": 1,
+  "role": "USER",
+  "content": "Explain Flutter Stacked MVVM architecture.",
+  "provider": null,
+  "model": null,
+  "status": "COMPLETED",
+  "createdAt": "2026-12-04T..."
+}
+

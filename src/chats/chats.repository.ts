@@ -85,4 +85,41 @@ export class ChatsRepository {
 
     return result.count > 0;
   }
+
+  async createUserMessage(userId: number, chatId: number, content: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const chat = await tx.chat.findFirst({
+        where: {
+          id: chatId,
+          userId,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!chat) {
+        return null;
+      }
+
+      const message = await tx.message.create({
+        data: {
+          chatId,
+          role: 'USER',
+          content,
+        },
+      });
+
+      await tx.chat.update({
+        where: {
+          id: chatId,
+        },
+        data: {
+          updatedAt: new Date(),
+        },
+      });
+
+      return message;
+    });
+  }
 }
