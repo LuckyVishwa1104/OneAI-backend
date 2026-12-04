@@ -49,3 +49,13 @@ export type User = Prisma.UserModel
  * 
  */
 export type AuthIdentity = Prisma.AuthIdentityModel
+/**
+ * Model Chat
+ * 
+ */
+export type Chat = Prisma.ChatModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel

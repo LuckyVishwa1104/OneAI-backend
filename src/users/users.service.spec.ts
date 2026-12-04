@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { ConflictException } from '@nestjs/common';
 import { describe, beforeEach, it, expect, jest } from '@jest/globals';
 
 // Mock PrismaService module to avoid loading the generated Prisma client.
