@@ -1,3 +1,4 @@
+export type AIProviderName = 'GEMINI' | 'OPENAI' | 'CLAUDE';
 export type AIMessageRole = 'system' | 'user' | 'assistant';
 
 export interface AIMessage {
