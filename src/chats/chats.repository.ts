@@ -203,4 +203,86 @@ export class ChatsRepository {
       };
     });
   }
+
+  // Retrieve completed conversation history for AI context.
+  async findConversationMessages(chatId: number) {
+    return this.prisma.message.findMany({
+      where: {
+        chatId,
+        status: 'COMPLETED',
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: {
+        role: true,
+        content: true,
+      },
+    });
+  }
+
+  // Create an assistant message before requesting the AI response.
+  async createPendingAssistantMessage(
+    chatId: number,
+    provider: 'GEMINI' | 'OPENAI' | 'CLAUDE',
+    model: string,
+  ) {
+    return this.prisma.message.create({
+      data: {
+        chatId,
+        role: 'ASSISTANT',
+        content: '',
+        provider,
+        model,
+        status: 'PENDING',
+      },
+    });
+  }
+
+  // Save the generated AI response.
+  async completeAssistantMessage(
+    chatId: number,
+    messageId: number,
+    content: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const message = await tx.message.update({
+        where: {
+          id: messageId,
+          chatId,
+        },
+        data: {
+          content,
+          status: 'COMPLETED',
+        },
+      });
+
+      await tx.chat.update({
+        where: { id: chatId },
+        data: { updatedAt: new Date() },
+      });
+
+      return message;
+    });
+  }
+
+  // Mark the assistant message as failed.
+  async failAssistantMessage(chatId: number, messageId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const message = await tx.message.update({
+        where: {
+          id: messageId,
+          chatId,
+        },
+        data: {
+          status: 'FAILED',
+        },
+      });
+
+      await tx.chat.update({
+        where: { id: chatId },
+        data: { updatedAt: new Date() },
+      });
+
+      return message;
+    });
+  }
 }
