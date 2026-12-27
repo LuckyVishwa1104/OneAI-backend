@@ -19,19 +19,14 @@ export class AiService {
     private readonly geminiProvider: GeminiProvider,
   ) {}
 
-  async generateResponse(
+  resolveModel(
     provider: AIProviderName,
-    messages: AIMessage[],
     requestedModel?: string,
-  ): Promise<{
-    content: string;
-    provider: AIProviderName;
-    model: string;
-  }> {
+  ): string {
     switch (provider) {
       case 'GEMINI': {
         const model =
-          requestedModel ||
+          requestedModel ??
           this.configService.get<string>('GEMINI_DEFAULT_MODEL');
 
         if (!model) {
@@ -40,17 +35,7 @@ export class AiService {
           );
         }
 
-        const content =
-          await this.geminiProvider.generateResponse(
-            messages,
-            model,
-          );
-
-        return {
-          content,
-          provider,
-          model,
-        };
+        return model;
       }
 
       case 'OPENAI':
@@ -60,9 +45,41 @@ export class AiService {
         );
 
       default:
+        throw new BadRequestException('Unsupported AI provider');
+    }
+  }
+
+  async generateResponse(
+    provider: AIProviderName,
+    messages: AIMessage[],
+    requestedModel?: string,
+  ): Promise<{
+    content: string;
+    provider: AIProviderName;
+    model: string;
+  }> {
+    const model = this.resolveModel(provider, requestedModel);
+
+    let content: string;
+
+    switch (provider) {
+      case 'GEMINI':
+        content = await this.geminiProvider.generateResponse(
+          messages,
+          model,
+        );
+        break;
+
+      default:
         throw new BadRequestException(
-          'Unsupported AI provider',
+          `${provider} provider is not implemented yet`,
         );
     }
+
+    return {
+      content,
+      provider,
+      model,
+    };
   }
 }
