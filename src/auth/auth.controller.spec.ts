@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { UsersService } from '../users/users.service';
+import { UsersService } from '../module/users/users.service';
 import { describe, beforeEach, it, expect, jest } from '@jest/globals';
 
 // Mock authentication service.
