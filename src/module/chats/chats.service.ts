@@ -1,7 +1,7 @@
 import {
   Injectable,
   NotFoundException,
-  InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 
 import { ChatsRepository } from './chats.repository';
@@ -18,6 +18,7 @@ import {
 
 @Injectable()
 export class ChatsService {
+  private readonly logger = new Logger(ChatsService.name);
   constructor(
     private readonly chatsRepository: ChatsRepository,
     private readonly aiService: AiService,
@@ -71,7 +72,11 @@ export class ChatsService {
   }
 
   async sendMessage(userId: number, chatId: number, dto: SendMessageDto) {
-    // 1. Save the user's message.
+    // 1. Select the provider and validate the model.
+    const provider: AIProviderName = dto.provider ?? 'GEMINI';
+    const model = this.aiService.resolveModel(provider, dto.model);
+
+    // 2. Save the user's message.
     const userMessage = await this.chatsRepository.createUserMessage(
       userId,
       chatId,
@@ -82,13 +87,7 @@ export class ChatsService {
       throw new NotFoundException('Chat not found');
     }
 
-    // 2. Select the provider. Gemini is the default.
-    const provider: AIProviderName = dto.provider ?? 'GEMINI';
-
-    // 3. Resolve the model before creating a pending message.
-    const model = this.aiService.resolveModel(provider, dto.model);
-
-    // 4. Retrieve completed conversation history.
+    // 3. Retrieve completed conversation history.
     const conversation =
       await this.chatsRepository.findConversationMessages(chatId);
 
@@ -97,7 +96,7 @@ export class ChatsService {
       content: message.content,
     }));
 
-    // 5. Create a pending assistant message.
+    // 4. Create a pending assistant message.
     const pendingMessage =
       await this.chatsRepository.createPendingAssistantMessage(
         chatId,
@@ -106,14 +105,14 @@ export class ChatsService {
       );
 
     try {
-      // 6. Generate the AI response.
+      // 5. Generate the AI response.
       const result = await this.aiService.generateResponse(
         provider,
         messages,
         model,
       );
 
-      // 7. Save the completed assistant response.
+      // 6. Save the completed assistant response.
       const assistantMessage =
         await this.chatsRepository.completeAssistantMessage(
           chatId,
@@ -125,13 +124,21 @@ export class ChatsService {
         userMessage,
         assistantMessage,
       };
-    } catch (error) {
-      // 8. Mark the assistant message as failed.
-      await this.chatsRepository.failAssistantMessage(
-        chatId,
-        pendingMessage.id,
-      );
+    } catch (error: unknown) {
+      // 7. Mark the existing assistant message as failed.
+      try {
+        await this.chatsRepository.failAssistantMessage(
+          chatId,
+          pendingMessage.id,
+        );
+      } catch (statusError: unknown) {
+        // Do not let a database status-update error hide the original error.
+        this.logger.error(
+          `Failed to update assistant message ${pendingMessage.id} to FAILED status.`,
+        );
+      }
 
+      // Preserve the original generation or persistence error.
       throw error;
     }
   }
